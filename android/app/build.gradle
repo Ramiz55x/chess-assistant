@@ -1,0 +1,56 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.nuqta.chessassistant'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "com.nuqta.chessassistant"
+        minSdk 24
+        targetSdk 34
+        // versionCode = رقم التشغيل في GitHub Actions، فكل push يرفع الرقم تلقائياً
+        versionCode project.property('buildNumber').toInteger()
+        versionName "${project.property('baseVersion')}.${project.property('buildNumber')}"
+        buildConfigField "String", "GITHUB_REPO", "\"${project.property('githubRepo')}\""
+    }
+
+    buildFeatures { buildConfig true }
+
+    // نفس المفتاح في كل بناء، شرط أساسي لكي يقبل أندرويد التحديث فوق النسخة القديمة
+    signingConfigs {
+        release {
+            storeFile file('chess-release.keystore')
+            storePassword 'chessassistant123'
+            keyAlias 'chessassistant'
+            keyPassword 'chessassistant123'
+        }
+    }
+
+    buildTypes {
+        release {
+            signingConfig signingConfigs.release
+            minifyEnabled false
+        }
+        debug {
+            signingConfig signingConfigs.release
+        }
+    }
+
+    // ملفات الويب في src/ تُضمَّن داخل التطبيق كـ assets
+    sourceSets {
+        main { assets.srcDirs = ['../../src'] }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation 'androidx.appcompat:appcompat:1.7.0'
+    implementation 'androidx.webkit:webkit:1.11.0'
+    implementation 'androidx.core:core:1.13.1'
+}
