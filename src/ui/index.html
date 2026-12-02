@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0A0E14" />
+  <title>Chess Assistant - مساعد الشطرنج الذكي</title>
+  <link rel="icon" href="assets/favicon.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+
+    <header class="hero">
+      <div class="rank-strip" aria-hidden="true"></div>
+      <div class="hero-body">
+        <img class="hero-logo" src="assets/logo.png" alt="Chess Assistant" width="72" height="72" />
+        <div class="hero-text">
+          <h1>Chess Assistant</h1>
+          <p class="subtitle">مساعد شطرنج يحسب لك أفضل نقلة، دون إنترنت</p>
+        </div>
+      </div>
+      <div class="hero-meta">
+        <span class="chip" id="versionChip">v—</span>
+        <span class="chip chip-status" id="updateStatus">جاهز</span>
+      </div>
+    </header>
+
+    <section class="update-banner hidden" id="updateBanner" role="status">
+      <div class="update-info">
+        <strong id="updateTitle">تحديث جديد متاح</strong>
+        <span id="updateNotes" class="hint"></span>
+      </div>
+      <button id="installUpdateBtn" class="btn gold">تحديث الآن</button>
+      <div class="progress hidden" id="updateProgress"><div class="progress-bar" id="updateProgressBar"></div></div>
+    </section>
+
+    <section class="panel launch">
+      <div class="launch-text">
+        <h2>المساعد فوق التطبيقات</h2>
+        <p class="info-note" id="overlayStatusText">متوقف. عند التشغيل يظهر زر عائم فوق لعبة الشطرنج.</p>
+      </div>
+      <button id="toggleOverlayBtn" class="btn primary big">تشغيل المساعد</button>
+      <button id="checkUpdateBtn" class="btn ghost">فحص التحديثات</button>
+    </section>
+
+    <section class="panel">
+      <h2>مستوى الذكاء</h2>
+      <div class="level-grid" id="aiLevelGroup">
+        <button class="level-btn active" data-level="weak">
+          <span class="glyph">♟︎</span>
+          <strong>ضعيف</strong>
+          <span class="desc">نقلة سريعة، يخطئ أحياناً</span>
+        </button>
+        <button class="level-btn" data-level="medium">
+          <span class="glyph">♞︎</span>
+          <strong>متوسط</strong>
+          <span class="desc">يرى نقلتين للأمام</span>
+        </button>
+        <button class="level-btn" data-level="strong">
+          <span class="glyph">♛︎</span>
+          <strong>قوي</strong>
+          <span class="desc">يرى ثلاث نقلات للأمام</span>
+        </button>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>لونك في المباراة</h2>
+      <div class="segmented" id="playerColorGroup">
+        <button class="seg-btn active" data-color="auto">تلقائي</button>
+        <button class="seg-btn" data-color="white"><i class="dot dot-white"></i>الأبيض</button>
+        <button class="seg-btn" data-color="black"><i class="dot dot-black"></i>الأسود</button>
+      </div>
+    </section>
+
+    <section class="panel board-panel">
+      <div class="panel-head">
+        <h2>أفضل نقلة</h2>
+        <button id="demoAnalyzeBtn" class="btn ghost small">حلّل الآن</button>
+      </div>
+      <div class="board-wrapper">
+        <canvas id="chessOverlayCanvas" width="320" height="320" aria-label="معاينة الرقعة"></canvas>
+      </div>
+      <div class="move-readout" id="moveReadout">
+        <div>
+          <span class="hint">النقلة المقترحة</span>
+          <strong id="bestMoveText" class="move-text">e2 → e4</strong>
+        </div>
+        <span id="evalText" class="hint">تقييم أولي</span>
+      </div>
+      <p class="info-note">المعاينة تعرض الوضع الابتدائي للرقعة. قراءة الشاشة الحية غير متصلة بعد.</p>
+    </section>
+
+    <details class="panel settings">
+      <summary>إعدادات التعرف على الرقعة</summary>
+      <div class="form-grid">
+        <label>
+          نمط ألوان المربعات
+          <select id="themePreset">
+            <option value="classic">كلاسيكي (أخضر وعاجي)</option>
+            <option value="duolingo">Duolingo / ألوان زاهية</option>
+            <option value="dark_neon">داكن / حديث</option>
+            <option value="custom">مخصص (حسب سطوع المربع)</option>
+          </select>
+        </label>
+        <label>
+          نمط أشكال القطع
+          <select id="pieceStyle">
+            <option value="flat_2d">ثنائي الأبعاد مسطح</option>
+            <option value="staunton">ستاوتون كلاسيكي</option>
+            <option value="cartoon">كرتوني مبسّط</option>
+          </select>
+        </label>
+        <label class="checkbox-row">
+          <input type="checkbox" id="offlineMode" checked />
+          <span>تشغيل محلي كامل بدون إنترنت</span>
+        </label>
+        <label class="checkbox-row">
+          <input type="checkbox" id="autoGithubUpdate" checked />
+          <span>فحص التحديثات تلقائياً عند فتح التطبيق</span>
+        </label>
+      </div>
+    </details>
+  </div>
+
+  <div id="floatingBubble" class="floating-bubble hidden" title="Chess Assistant Active">
+    <span>♟︎</span>
+    <small id="bubbleLevelTag">ضعيف</small>
+  </div>
+
+  <script type="module" src="ui_controller.js"></script>
+</body>
+</html>
